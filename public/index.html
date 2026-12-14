@@ -1,0 +1,20 @@
+<h1>Real Estate Listings</h1>
+<form action="/calculate" method="post">
+<section>
+<label for="price">Property price (KZT)</label>
+<input id="price" name="price" {{price}} min="1" max="1000000000000" step="any" required>
+{{priceError}}
+<label for="downPayment">Down payment (%)</label>
+<input id="downPayment" name="downPayment" {{downPayment}} min="0" max="100" step="any" required>
+{{downPaymentError}}
+</section>
+<section>
+<label for="annualRate">Annual rate (%)</label>
+<input id="annualRate" name="annualRate" {{annualRate}} min="0" max="100" step="any" required>
+{{annualRateError}}
+<label for="years">Term (years)</label>
+<input id="years" name="years" {{years}} min="1" max="50" step="1" required>
+{{yearsError}}
+<button>Calculate mortgage</button>
+</section>
+</form>
