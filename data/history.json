@@ -1,0 +1,57 @@
+[
+  {
+    "id": "d0400120-f6f1-48ec-8854-867b39490de9",
+    "input": {
+      "price": 1000000,
+      "downPayment": 20,
+      "annualRate": 0,
+      "years": 10
+    },
+    "result": {
+      "loanAmount": 800000,
+      "monthlyPayment": 6666.666666666667,
+      "totalPaid": 800000,
+      "overpayment": 0,
+      "category": "Down payment at least 20%"
+    },
+    "createdAt": "2026-12-14T13:26:54.175Z",
+    "author": {
+      "fullName": "Temirgaliyev Nurassyl",
+      "group": "SE-2523"
+    }
+  },
+  {
+    "id": "fb71cf7b-a123-4164-9ab7-dc00d2c98ffb",
+    "input": {
+      "price": 25000000,
+      "downPayment": 20,
+      "annualRate": 3,
+      "years": 10
+    },
+    "result": {
+      "loanAmount": 20000000,
+      "monthlyPayment": 193121.48939677904,
+      "totalPaid": 23174578.727613486,
+      "overpayment": 3174578.7276134863,
+      "category": "Down payment at least 20%"
+    },
+    "createdAt": "2026-12-14T14:00:48.499Z"
+  },
+  {
+    "id": "df0668ed-b6d4-41c8-9114-16a662d86778",
+    "input": {
+      "price": 30000000,
+      "downPayment": 20,
+      "annualRate": 15,
+      "years": 20
+    },
+    "result": {
+      "loanAmount": 24000000,
+      "monthlyPayment": 316029.499820793,
+      "totalPaid": 75847079.95699032,
+      "overpayment": 51847079.95699032,
+      "category": "Down payment at least 20%"
+    },
+    "createdAt": "2026-12-14T14:16:19.284Z"
+  }
+]
