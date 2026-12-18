@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<section class="page-head row-between">
+  <div>
+    <div class="card-badges">
+      <span class="badge badge-type"><%= property.type %></span>
+      <span class="badge badge-deal badge-<%= property.dealType %>"><%= property.dealType %></span>
+    </div>
+    <h1><%= property.title %></h1>
+    <p class="muted"><%= property.city %></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="/properties/<%= encodeURIComponent(property.id) %>/edit">Edit</a>
+    <form class="inline-form" method="post" action="/properties/<%= encodeURIComponent(property.id) %>/delete" data-confirm="Delete this property listing permanently?">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</section>
+
+<% if (flashMessage) { %>
+  <div class="alert alert-success" role="status"><%= flashMessage %></div>
+<% } %>
+
+<div class="panel">
+  <p class="price price-lg">
+    <%= formatKZT(property.price) %>
+    <% if (property.dealType === 'rent') { %><span class="muted">/ month</span><% } %>
+  </p>
+
+  <dl class="detail-grid">
+    <dt>Property ID</dt>
+    <dd><code><%= property.id %></code></dd>
+    <dt>Type</dt>
+    <dd><%= property.type %></dd>
+    <dt>Deal Type</dt>
+    <dd><%= property.dealType %></dd>
+    <dt>City</dt>
+    <dd><%= property.city %></dd>
+    <dt>Area</dt>
+    <dd><%= property.areaM2 %> m&sup2;</dd>
+    <dt>Rooms</dt>
+    <dd><%= property.rooms %></dd>
+    <dt>Description</dt>
+    <dd><%= property.description || 'No description provided.' %></dd>
+    <dt>Created At</dt>
+    <dd><%= property.createdAt %></dd>
+    <dt>Updated At</dt>
+    <dd><%= property.updatedAt %></dd>
+  </dl>
+
+  <div class="actions" style="margin-top: 1.5rem;">
+    <a class="btn btn-ghost" href="/properties">&larr; Back to Listings</a>
+    <% if (property.dealType === 'sale') { %>
+      <a class="btn btn-primary" href="/calculator?price=<%= encodeURIComponent(property.price) %>&downPaymentPercent=20&annualRate=14.5&termYears=15">Calculate Mortgage</a>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

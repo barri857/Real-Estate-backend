@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <h1>Real Estate Listings</h1>
+  <p class="hero-subtitle">
+    Browse, publish, update, and manage apartments, houses, and commercial offices across Kazakhstan.
+    Plan financing with the built-in annuity mortgage calculator.
+  </p>
+  <div class="actions">
+    <a class="btn btn-primary" href="/properties">Browse <%= totalListings %> Listings</a>
+    <a class="btn btn-secondary" href="/properties/new">Add New Property</a>
+    <a class="btn btn-ghost" href="/calculator">Mortgage Calculator</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Recently Added Properties</h2>
+    <a href="/properties">View all &rarr;</a>
+  </div>
+  <div class="card-grid">
+    <% recentListings.forEach(function (property) { %>
+      <article class="card">
+        <div class="card-badges">
+          <span class="badge badge-type"><%= property.type %></span>
+          <span class="badge badge-deal badge-<%= property.dealType %>"><%= property.dealType %></span>
+        </div>
+        <h3><a href="/properties/<%= encodeURIComponent(property.id) %>"><%= property.title %></a></h3>
+        <p class="muted"><%= property.city %> &middot; <%= property.areaM2 %> m&sup2; &middot; <%= property.rooms %> rooms</p>
+        <p class="price"><%= formatKZT(property.price) %><% if (property.dealType === 'rent') { %> <span class="muted">/ month</span><% } %></p>
+      </article>
+    <% }); %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

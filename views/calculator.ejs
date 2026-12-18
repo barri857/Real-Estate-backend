@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+
+<section class="page-head">
+  <h1>Mortgage (Annuity) Calculator</h1>
+  <p class="muted">
+    Estimate monthly payments, total cost, and interest overpayment using the standard annuity formula.
+  </p>
+</section>
+
+<% if (error) { %>
+  <div class="alert alert-error" role="alert"><%= error %></div>
+<% } %>
+
+<form class="panel form-grid" method="get" action="/calculator">
+  <div class="field">
+    <label for="price">Property Price (KZT) *</label>
+    <input id="price" name="price" type="number" required min="1" step="any" value="<%= values.price !== undefined ? values.price : '' %>">
+  </div>
+
+  <div class="field">
+    <label for="downPaymentPercent">Down Payment (%) *</label>
+    <input id="downPaymentPercent" name="downPaymentPercent" type="number" required min="0" max="99.99" step="any" value="<%= values.downPaymentPercent !== undefined ? values.downPaymentPercent : '' %>">
+  </div>
+
+  <div class="field">
+    <label for="annualRate">Annual Interest Rate (%) *</label>
+    <input id="annualRate" name="annualRate" type="number" required min="0" max="100" step="any" value="<%= values.annualRate !== undefined ? values.annualRate : '' %>">
+  </div>
+
+  <div class="field">
+    <label for="termYears">Loan Term (years) *</label>
+    <input id="termYears" name="termYears" type="number" required min="1" max="50" step="1" value="<%= values.termYears !== undefined ? values.termYears : '' %>">
+  </div>
+
+  <div class="actions span-2">
+    <button class="btn btn-primary" type="submit">Calculate</button>
+    <a class="btn btn-ghost" href="/calculator">Reset</a>
+  </div>
+</form>
+
+<% if (result) { %>
+  <section class="panel result-panel">
+    <h2>Calculation Result</h2>
+    <% if (result.warning) { %>
+      <div class="alert alert-warning" role="alert"><%= result.warning %></div>
+    <% } %>
+    <dl class="detail-grid">
+      <dt>Property Price</dt>
+      <dd><%= formatKZT(result.price) %></dd>
+      <dt>Down Payment (<%= result.downPaymentPercent %>%)</dt>
+      <dd><%= formatKZT(result.downPaymentAmount) %></dd>
+      <dt>Loan Amount</dt>
+      <dd><strong><%= formatKZT(result.loanAmount) %></strong></dd>
+      <dt>Monthly Payment (<%= result.months %> months)</dt>
+      <dd><strong class="accent-text"><%= formatKZT(result.monthlyPayment) %></strong></dd>
+      <dt>Total Paid</dt>
+      <dd><%= formatKZT(result.totalPaid) %></dd>
+      <dt>Overpayment (Interest)</dt>
+      <dd><%= formatKZT(result.overpayment) %></dd>
+    </dl>
+  </section>
+<% } %>
+
+<%- include('partials/footer') %>

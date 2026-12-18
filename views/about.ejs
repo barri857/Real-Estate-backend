@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+
+<section class="page-head">
+  <h1>About This Project</h1>
+</section>
+
+<div class="panel">
+  <dl class="detail-grid">
+    <dt>Student Name</dt>
+    <dd><%= studentName %></dd>
+    <dt>Group / ID</dt>
+    <dd><%= studentGroup %></dd>
+    <dt>Course &amp; Assignment</dt>
+    <dd>Web Technologies 2 (Back End) — Assignment 2: Express 5 Architecture</dd>
+    <dt>Domain Variant</dt>
+    <dd><%= variant %></dd>
+    <dt>Architecture</dt>
+    <dd>MVC + Service Layer + JSON Repository + Custom Express 5 Middleware</dd>
+    <dt>JSON API</dt>
+    <dd>
+      <a href="/api/properties">/api/properties</a>,
+      <a href="/api/calculate?price=35000000&downPaymentPercent=20&annualRate=14.5&termYears=15">/api/calculate</a>
+    </dd>
+  </dl>
+</div>
+
+<%- include('partials/footer') %>
