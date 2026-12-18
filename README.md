@@ -1,8 +1,8 @@
-# Real Estate Listings — Assignment 2 (Express 5 Architecture)
+﻿# Real Estate Listings вЂ” Assignment 2 (Express 5 Architecture)
 
 - **Student:** Temirgaliyev Nurassyl
 - **Group:** SE-2523
-- **Variant:** 12 — Real Estate Listings
+- **Variant:** 12 вЂ” Real Estate Listings
 - **Course:** Web Technologies 2 (Back End)
 
 ## How to Run
@@ -42,16 +42,16 @@ The project follows MVC with a service layer and a JSON repository so that only 
 
 | Method | Path | Purpose | Success | Errors |
 | --- | --- | --- | --- | --- |
-| `GET` | `/` | Home page with overview and recent listings | 200 | — |
+| `GET` | `/` | Home page with overview and recent listings | 200 | вЂ” |
 | `GET` | `/properties` | List with `?q=`, `?type=`, `?dealType=`, `?sort=`, `?order=`, `?page=`, `?limit=` | 200 | 400 |
-| `GET` | `/properties/new` | Empty creation form | 200 | — |
-| `POST` | `/properties` | Create listing (PRG pattern) | 303 → `/properties/:id?msg=created` | 400, 409 |
+| `GET` | `/properties/new` | Empty creation form | 200 | вЂ” |
+| `POST` | `/properties` | Create listing (PRG pattern) | 303 в†’ `/properties/:id?msg=created` | 400, 409 |
 | `GET` | `/properties/:id` | Listing details page | 200 | 404 |
 | `GET` | `/properties/:id/edit` | Pre-filled edit form | 200 | 404 |
-| `POST` | `/properties/:id` | Update listing (PRG pattern) | 303 → `/properties/:id?msg=updated` | 400, 404, 409 |
-| `POST` | `/properties/:id/delete` | Delete listing after browser confirmation | 303 → `/properties?msg=deleted` | 404 |
+| `POST` | `/properties/:id` | Update listing (PRG pattern) | 303 в†’ `/properties/:id?msg=updated` | 400, 404, 409 |
+| `POST` | `/properties/:id/delete` | Delete listing after browser confirmation | 303 в†’ `/properties?msg=deleted` | 404 |
 | `GET` | `/calculator` | A1 Mortgage (annuity) calculator | 200 | 400 |
-| `GET` | `/about` | Student, group, variant, and architecture info | 200 | — |
+| `GET` | `/about` | Student, group, variant, and architecture info | 200 | вЂ” |
 
 ## Read-Only JSON Endpoints (R6)
 
@@ -87,8 +87,5 @@ Enforced strictly in `services/properties.service.js`:
 ### 404 Not Found Page
 [screenshots/04_404_page.png]
 
-### XSS Escaping Test (`<script>alert(1)</script>`)
+### XSS Escaping Test (<script>alert(1)</script>)
 [screenshots/05_xss_escaping_test.png]
-)
-[screenshots/05_xss_escaping_test.png]
-
