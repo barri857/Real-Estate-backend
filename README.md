@@ -1,41 +1,74 @@
-# Real Estate Listings
+# Real Estate Listings — Assignment 2 (Express 5 Architecture)
 
-Variant 12 · Assignment 1
+- **Student:** Temirgaliyev Nurassyl
+- **Group:** SE-2523
+- **Variant:** 12 — Real Estate Listings
+- **Course:** Web Technologies 2 (Back End)
 
-Temirgaliyev Nurassyl · SE-2523
+## How to Run
 
-## Run
+```bash
+npm install
+npm start       # http://localhost:3000
+npm run dev     # auto-reload with node --watch server.js
+npm test        # runs node:test suite (calculator, validator, JSON API)
+```
 
-Use Node.js 24 or newer. Run npm install, npm test and npm start. Open http://127.0.0.1:3000/. PORT defaults to 3000.
+No extra runtime dependencies are used beyond `express` (5.x) and `ejs`.
 
-## Calculation
+## Architecture & Layer Rules
 
-Enter price, downPayment (%), annualRate (%) and years. The monthly payment uses the annuity formula. A zero interest rate divides the loan equally over all months. Total paid covers loan payments. The down payment is separate. Contributions below 20% show a warning.
+The project follows MVC with a service layer and a JSON repository so that only the repository changes when migrating to PostgreSQL in Assignment 3:
 
-## HTTP endpoints
-
-| Method | Path | Response |
+| Layer | Files | Responsibility |
 | --- | --- | --- |
-| GET | `/` | 200 HTML form |
-| GET | `/style.css` | 200 CSS |
-| POST | `/calculate` | Send four URL-encoded fields. 200 HTML result, 400 form with all field errors, 413 above 10 KB, 415 for other media types |
-| GET | `/api/calculate` | Send the same four query parameters. 200 JSON with input, result and calculation time, or 400 JSON with field errors |
-| GET | `/api/history?limit=10` | 200 newest-first JSON array. Limit from 1 to 100, default 20. Invalid limits return 400 |
-| DELETE | `/api/history` | Clear history and return 204 with an empty body |
-| GET | `/history` | 200 HTML with the latest 10 calculations |
-| GET | `/about` | 200 HTML with the author, group, variant and domain |
+| App / Entry | `app.js`, `server.js` | `app.js` configures and exports Express; `server.js` calls `listen()` |
+| Routes | `routes/*.routes.js` | Mount routers, attach middleware, delegate to controllers |
+| Controllers | `controllers/*.controller.js` | Handle `req`/`res`, call services, render EJS or return JSON |
+| Services | `services/properties.service.js` | Business rules, filtering, sorting, pagination, UUIDs (no `req`/`res`/HTTP status codes) |
+| Repository | `models/properties.repository.js` | Read/write `data/properties.json` with `fs/promises` |
+| Middlewares | `middlewares/*.js` | `logger`, `validate(schema)`, `loadProperty`, `notFound`, 4-arg `errorHandler` |
+| Views | `views/**/*.ejs` | EJS templates with partials and escaped `<%= %>` output |
 
-Unknown paths return 404. Unsupported methods on known paths return 405 with an `Allow` header. A storage error returns a generic 500 response and is logged on the server.
+## Middleware Order (`app.js`)
 
+1. Parsers (`express.urlencoded`, `express.json`) & static files (`express.static`)
+2. Custom request logger (`res.on('finish')` with duration in ms)
+3. Routers (`/api`, `/properties`, `/calculator`, `/`)
+4. 404 Not Found handler (HTML for pages, JSON for `/api/*`)
+5. Central 4-parameter Error Handler (HTML for pages, JSON for `/api/*`)
 
-## Decisions
+## Server-Rendered Pages (R4)
 
-The calculator is a pure function. Validation runs on both client and server. History writes use a queue and atomic file replacement. Numeric limits are chosen for this educational calculator because the variant does not specify them.
+| Method | Path | Purpose | Success | Errors |
+| --- | --- | --- | --- | --- |
+| `GET` | `/` | Home page with overview and recent listings | 200 | — |
+| `GET` | `/properties` | List with `?q=`, `?type=`, `?dealType=`, `?sort=`, `?order=`, `?page=`, `?limit=` | 200 | 400 |
+| `GET` | `/properties/new` | Empty creation form | 200 | — |
+| `POST` | `/properties` | Create listing (PRG pattern) | 303 → `/properties/:id?msg=created` | 400, 409 |
+| `GET` | `/properties/:id` | Listing details page | 200 | 404 |
+| `GET` | `/properties/:id/edit` | Pre-filled edit form | 200 | 404 |
+| `POST` | `/properties/:id` | Update listing (PRG pattern) | 303 → `/properties/:id?msg=updated` | 400, 404, 409 |
+| `POST` | `/properties/:id/delete` | Delete listing after browser confirmation | 303 → `/properties?msg=deleted` | 404 |
+| `GET` | `/calculator` | A1 Mortgage (annuity) calculator | 200 | 400 |
+| `GET` | `/about` | Student, group, variant, and architecture info | 200 | — |
 
-## Screenshots
+## Read-Only JSON Endpoints (R6)
 
-![Mortgage form](screenshots/form.png)
+| Method | Path | Purpose | Success | Errors |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/properties` | Returns JSON array supporting `q`, `type`, `dealType`, `sort`, `order` | 200 | 400 |
+| `GET` | `/api/properties/:id` | Returns single property JSON object | 200 | 404 JSON |
+| `GET` | `/api/calculate` | Returns mortgage annuity calculation JSON | 200 | 400 JSON |
 
-![Mortgage result](screenshots/result.png)
+## Business Rules (R8)
 
-![Validation error](screenshots/validation.png)
+Enforced strictly in `services/properties.service.js`:
+
+1. **Unique listing rule (`409 Conflict`):** No two properties may share the same case-insensitive `(title, city, dealType)` combination. Checked on both create and update (excluding the current record's ID).
+2. **Room count rule (`400 Bad Request`):** Only `apartment` listings may have `0` rooms (studio apartments). `house` and `office` listings must have at least `1` room.
+
+## Bonus Features Included
+
+- **Pagination** on `GET /properties?page=&limit=` with Previous/Next links preserving active search, filter, and sort parameters.
+- **Automated test suite** using Node's built-in `node:test` and `node:assert` covering the A1 mortgage calculator, `validate(schema)` middleware, and JSON API endpoints (zero extra dependencies required).
