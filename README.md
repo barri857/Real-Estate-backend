@@ -72,3 +72,21 @@ Enforced strictly in `services/properties.service.js`:
 
 - **Pagination** on `GET /properties?page=&limit=` with Previous/Next links preserving active search, filter, and sort parameters.
 - **Automated test suite** using Node's built-in `node:test` and `node:assert` covering the A1 mortgage calculator, `validate(schema)` middleware, and JSON API endpoints (zero extra dependencies required).
+
+## Screenshots
+
+### Listings with Filters
+[screenshots/01_list_with_filters.png]
+
+### Create Form with Validation Errors
+[screenshots/02_form_with_errors.png]
+
+### Property Details
+[screenshots/03_details.png]
+
+### 404 Not Found Page
+[screenshots/04_404_page.png]
+
+### XSS Escaping Test (`<script>alert(1)</script>`)
+[screenshots/05_xss_escaping_test.png]
+
