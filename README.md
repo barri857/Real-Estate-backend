@@ -90,3 +90,4 @@ Enforced strictly in `services/properties.service.js`:
 ### XSS Escaping Test (`<script>alert(1)</script>`)
 [screenshots/05_xss_escaping_test.png]
 
+
