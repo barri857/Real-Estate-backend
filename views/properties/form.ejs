@@ -1,0 +1,158 @@
+<%- include('../partials/header') %>
+
+<section class="page-head">
+  <h1><%= mode === 'edit' ? 'Edit Property Listing' : 'New Property Listing' %></h1>
+  <p class="muted">
+    Only <strong>apartment</strong> listings may have 0 rooms (studio). Duplicate title + city + deal type combinations are rejected.
+  </p>
+</section>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-error" role="alert">
+    <strong>Please fix the following errors:</strong>
+    <ul>
+      <% errors.forEach(function (errMsg) { %>
+        <li><%= errMsg %></li>
+      <% }); %>
+    </ul>
+  </div>
+<% } %>
+
+<form class="panel form-grid" method="post" action="<%= actionUrl %>">
+  <div class="field span-2">
+    <label for="title">Title *</label>
+    <input
+      id="title"
+      name="title"
+      type="text"
+      required
+      minlength="3"
+      maxlength="120"
+      value="<%= values.title !== undefined && values.title !== null ? values.title : '' %>"
+      placeholder="e.g. Modern 2-Room Apartment near Expo"
+    >
+    <% if (fieldErrors && fieldErrors.title) { %>
+      <span class="field-error"><%= fieldErrors.title %></span>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="type">Property Type *</label>
+    <select id="type" name="type" required>
+      <option value="">Select type...</option>
+      <% propertyTypes.forEach(function (t) { %>
+        <option value="<%= t %>" <%= values.type === t ? 'selected' : '' %>><%= t %></option>
+      <% }); %>
+    </select>
+    <% if (fieldErrors && fieldErrors.type) { %>
+      <span class="field-error"><%= fieldErrors.type %></span>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="dealType">Deal Type *</label>
+    <select id="dealType" name="dealType" required>
+      <option value="">Select deal type...</option>
+      <% dealTypes.forEach(function (d) { %>
+        <option value="<%= d %>" <%= values.dealType === d ? 'selected' : '' %>><%= d %></option>
+      <% }); %>
+    </select>
+    <% if (fieldErrors && fieldErrors.dealType) { %>
+      <span class="field-error"><%= fieldErrors.dealType %></span>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="city">City *</label>
+    <input
+      id="city"
+      name="city"
+      type="text"
+      required
+      minlength="2"
+      maxlength="60"
+      value="<%= values.city !== undefined && values.city !== null ? values.city : '' %>"
+      placeholder="e.g. Astana"
+    >
+    <% if (fieldErrors && fieldErrors.city) { %>
+      <span class="field-error"><%= fieldErrors.city %></span>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="areaM2">Area (m&sup2;) * <span class="muted">(&gt; 10)</span></label>
+    <input
+      id="areaM2"
+      name="areaM2"
+      type="number"
+      required
+      min="10.01"
+      max="100000"
+      step="any"
+      value="<%= values.areaM2 !== undefined && values.areaM2 !== null ? values.areaM2 : '' %>"
+      placeholder="e.g. 64.5"
+    >
+    <% if (fieldErrors && fieldErrors.areaM2) { %>
+      <span class="field-error"><%= fieldErrors.areaM2 %></span>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="rooms">Rooms * <span class="muted">(0–20)</span></label>
+    <input
+      id="rooms"
+      name="rooms"
+      type="number"
+      required
+      min="0"
+      max="20"
+      step="1"
+      value="<%= values.rooms !== undefined && values.rooms !== null ? values.rooms : '' %>"
+      placeholder="e.g. 2"
+    >
+    <% if (fieldErrors && fieldErrors.rooms) { %>
+      <span class="field-error"><%= fieldErrors.rooms %></span>
+    <% } %>
+  </div>
+
+  <div class="field">
+    <label for="price">Price (KZT) * <span class="muted">(&gt; 0)</span></label>
+    <input
+      id="price"
+      name="price"
+      type="number"
+      required
+      min="1"
+      max="100000000000"
+      step="any"
+      value="<%= values.price !== undefined && values.price !== null ? values.price : '' %>"
+      placeholder="e.g. 38500000"
+    >
+    <% if (fieldErrors && fieldErrors.price) { %>
+      <span class="field-error"><%= fieldErrors.price %></span>
+    <% } %>
+  </div>
+
+  <div class="field span-2">
+    <label for="description">Description <span class="muted">(optional, max 500 chars)</span></label>
+    <textarea
+      id="description"
+      name="description"
+      rows="4"
+      maxlength="500"
+      placeholder="Key features, neighborhood, nearby amenities..."
+    ><%= values.description !== undefined && values.description !== null ? values.description : '' %></textarea>
+    <% if (fieldErrors && fieldErrors.description) { %>
+      <span class="field-error"><%= fieldErrors.description %></span>
+    <% } %>
+  </div>
+
+  <div class="actions span-2">
+    <button class="btn btn-primary" type="submit">
+      <%= mode === 'edit' ? 'Save Changes' : 'Create Listing' %>
+    </button>
+    <a class="btn btn-ghost" href="<%= mode === 'edit' ? actionUrl : '/properties' %>">Cancel</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+
+<section class="panel error-panel">
+  <p class="error-code"><%= status %></p>
+  <h1><%= errorName %></h1>
+  <p class="muted"><%= message %></p>
+
+  <% if (details && details.length > 1) { %>
+    <ul class="error-list">
+      <% details.forEach(function (item) { %>
+        <li><%= item %></li>
+      <% }); %>
+    </ul>
+  <% } %>
+
+  <div class="actions" style="margin-top: 1.5rem;">
+    <a class="btn btn-primary" href="/properties">Back to Listings</a>
+    <a class="btn btn-ghost" href="/">Go Home</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

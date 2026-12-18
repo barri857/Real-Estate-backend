@@ -1,0 +1,106 @@
+<%- include('../partials/header') %>
+
+<section class="page-head row-between">
+  <div>
+    <h1>Property Listings</h1>
+    <p class="muted"><%= total %> matching listing<%= total === 1 ? '' : 's' %></p>
+  </div>
+  <a class="btn btn-primary" href="/properties/new">+ Add Listing</a>
+</section>
+
+<% if (flashMessage) { %>
+  <div class="alert alert-success" role="status"><%= flashMessage %></div>
+<% } %>
+
+<form class="filter-bar" method="get" action="/properties">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="Title, city, description...">
+  </div>
+
+  <div class="field">
+    <label for="type">Property Type</label>
+    <select id="type" name="type">
+      <option value="">All types</option>
+      <% propertyTypes.forEach(function (t) { %>
+        <option value="<%= t %>" <%= filters.type === t ? 'selected' : '' %>><%= t %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="dealType">Deal Type</label>
+    <select id="dealType" name="dealType">
+      <option value="">All deals</option>
+      <% dealTypes.forEach(function (d) { %>
+        <option value="<%= d %>" <%= filters.dealType === d ? 'selected' : '' %>><%= d %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="sort">Sort By</label>
+    <select id="sort" name="sort">
+      <% sortFields.forEach(function (field) { %>
+        <option value="<%= field %>" <%= filters.sort === field ? 'selected' : '' %>><%= field %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="order">Order</label>
+    <select id="order" name="order">
+      <% sortOrders.forEach(function (ord) { %>
+        <option value="<%= ord %>" <%= filters.order === ord ? 'selected' : '' %>><%= ord %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="field field-actions">
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="/properties">Reset</a>
+  </div>
+</form>
+
+<% if (properties.length === 0) { %>
+  <div class="panel empty-state">
+    <p>No properties matched your search criteria.</p>
+    <a class="btn btn-secondary" href="/properties">Clear filters</a>
+  </div>
+<% } else { %>
+  <div class="card-grid">
+    <% properties.forEach(function (property) { %>
+      <article class="card">
+        <div class="card-badges">
+          <span class="badge badge-type"><%= property.type %></span>
+          <span class="badge badge-deal badge-<%= property.dealType %>"><%= property.dealType %></span>
+        </div>
+        <h3><a href="/properties/<%= encodeURIComponent(property.id) %>"><%= property.title %></a></h3>
+        <p class="muted"><%= property.city %> &middot; <%= property.areaM2 %> m&sup2; &middot; <%= property.rooms %> room<%= property.rooms === 1 ? '' : 's' %></p>
+        <p class="price"><%= formatKZT(property.price) %><% if (property.dealType === 'rent') { %> <span class="muted">/ month</span><% } %></p>
+        <div class="card-actions">
+          <a class="btn btn-sm btn-secondary" href="/properties/<%= encodeURIComponent(property.id) %>">Details</a>
+          <a class="btn btn-sm btn-ghost" href="/properties/<%= encodeURIComponent(property.id) %>/edit">Edit</a>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+
+  <% if (pagination && pagination.totalPages > 1) { %>
+    <nav class="pagination" aria-label="Pagination">
+      <% if (prevUrl) { %>
+        <a class="btn btn-secondary btn-sm" href="<%= prevUrl %>">&larr; Previous</a>
+      <% } else { %>
+        <span class="btn btn-secondary btn-sm disabled" aria-disabled="true">&larr; Previous</span>
+      <% } %>
+      <span class="pagination-info">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+      <% if (nextUrl) { %>
+        <a class="btn btn-secondary btn-sm" href="<%= nextUrl %>">Next &rarr;</a>
+      <% } else { %>
+        <span class="btn btn-secondary btn-sm disabled" aria-disabled="true">Next &rarr;</span>
+      <% } %>
+    </nav>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>
