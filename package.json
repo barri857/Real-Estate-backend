@@ -1,15 +1,23 @@
 {
-  "name": "astana-real-estate",
+  "name": "real-estate-listings-a2",
   "version": "1.0.0",
-  "description": "Real estate listings management system",
-  "type": "commonjs",
+  "description": "Assignment 2: Real Estate Listings (Variant 12) — Express 5 MVC Architecture",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test"
   },
-  "engines": {
-    "node": ">=24"
-  },
-  "dependencies": {}
+  "keywords": [
+    "express",
+    "ejs",
+    "mvc",
+    "real-estate"
+  ],
+  "author": "Temirgaliyev Nurassyl (SE-2523)",
+  "license": "ISC",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.0.0"
+  }
 }
