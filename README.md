@@ -76,18 +76,19 @@ Enforced strictly in `services/properties.service.js`:
 ## Screenshots
 
 ### Listings with Filters
-[screenshots/01_list_with_filters.png]
+<img src="screenshots/01_list_with_filters.png" alt="Listings with filters" width="800">
 
 ### Create Form with Validation Errors
-[screenshots/02_form_with_errors.png]
+<img src="screenshots/02_form_with_errors.png" alt="Form with validation errors" width="800">
 
 ### Property Details
-[screenshots/03_details.png]
+<img src="screenshots/03_details.png" alt="Property details" width="800">
 
 ### 404 Not Found Page
-[screenshots/04_404_page.png]
+<img src="screenshots/04_404_page.png" alt="404 page" width="800">
 
-### XSS Escaping Test (`<script>alert(1)</script>`)
-[screenshots/05_xss_escaping_test.png]
+### XSS Escaping Test
+<img src="screenshots/05_xss_escaping_test.png" alt="XSS escaping test" width="800">
+
 
 
