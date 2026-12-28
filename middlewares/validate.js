@@ -17,6 +17,12 @@ function validate(schema, options = {}) {
     for (const [field, rules] of Object.entries(schema)) {
       const label = rules.label || field;
       const rawValue = rawInput[field];
+      if (rawValue !== null && rawValue !== undefined && typeof rawValue !== 'string' && typeof rawValue !== 'number') {
+        const msg = label + ' must be a single value.';
+        fieldErrors[field] = msg;
+        messages.push(msg);
+        continue;
+      }
       const strValue = rawValue === undefined || rawValue === null ? '' : String(rawValue).trim();
 
       if (strValue === '') {
