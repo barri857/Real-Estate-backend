@@ -1,10 +1,9 @@
-# AI Usage Disclosure
+# AI Usage Declaration — Assignment 3
 
-- **Assignment:** Assignment 2 — Web Application Architecture with Express (Variant 12: Real Estate Listings)
-- **Student:** Temirgaliyev Nurassyl, SE-2523
+Student: Temirgaliyev Nurassyl, SE-2523. Variant 12: Real Estate Listings.
 
-## How AI Was Used
+The project extends the existing A2 application, retaining its MVC architecture, calculator, browser views and styling.
 
-- Generated the initial Express 5 MVC project structure (`app.js`, `server.js`, routes, controllers, service, JSON repository, custom middlewares, EJS views, CSS, and `node:test` suite) according to the `A2_Express_Architecture` specification and Variant 12 requirements.
-- Reviewed all generated layers to verify strict separation of concerns (no `fs` in controllers, no `req`/`res`/status codes in services, `<%= %>` escaping across all EJS views, and `/properties/new` registered before `/properties/:id`).
-- Verified every route, validation rule, business rule, pagination link, and XSS escaping test locally against the running Express 5 server.
+AI assistance was used to draft and implement the PostgreSQL schema and seed data, repository and SQL queries, validation, REST API operations, viewing transaction, reporting query, external API integration and caching, Postman collection, automated tests and setup documentation. AI also assisted with technical verification using an isolated PostgreSQL instance and Newman, including live Nominatim and Open-Meteo calls. Controlled test fixtures are identified in TEST_RESULTS.md.
+
+The implemented changes were organized into scoped Git commits on December 28, 2026, with AI assistance. The student ID is provided through local environment configuration for the assessment. This declaration describes the assistance actually used; it does not represent automated verification as independent student testing.
