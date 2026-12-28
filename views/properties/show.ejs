@@ -36,6 +36,12 @@
     <dd><%= property.dealType %></dd>
     <dt>City</dt>
     <dd><%= property.city %></dd>
+    <dt>Address</dt>
+    <dd><%= property.address || 'Not provided' %></dd>
+    <dt>Listing Agent</dt>
+    <dd><%= property.agent ? property.agent.name : 'Not assigned' %></dd>
+    <dt>Viewings</dt>
+    <dd><%= property.viewingCount %></dd>
     <dt>Area</dt>
     <dd><%= property.areaM2 %> m&sup2;</dd>
     <dt>Rooms</dt>

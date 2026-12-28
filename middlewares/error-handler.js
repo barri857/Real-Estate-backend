@@ -6,6 +6,15 @@ const CODE_TO_STATUS = {
   BAD_REQUEST: 400,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  BAD_GATEWAY: 502,
+  GATEWAY_TIMEOUT: 504,
+  '23505': 409,
+  '23514': 400,
+  '22P02': 400,
+  '23502': 400,
+  '22008': 400,
+  '22007': 400,
+  '22003': 400,
 };
 
 const STATUS_TO_ERROR_NAME = {
@@ -13,9 +22,12 @@ const STATUS_TO_ERROR_NAME = {
   404: 'NotFound',
   409: 'Conflict',
   500: 'InternalServerError',
+  502: 'BadGateway',
+  504: 'GatewayTimeout',
 };
 
 function resolveStatus(err) {
+  if (err.code === '23503' || err.code === '23001') return err.dbOperation === 'delete' ? 409 : 400;
   if (err && err.code && CODE_TO_STATUS[err.code]) {
     return CODE_TO_STATUS[err.code];
   }
@@ -30,13 +42,22 @@ function resolveStatus(err) {
 function errorHandler(err, req, res, next) {
   const status = resolveStatus(err);
   const errorName = STATUS_TO_ERROR_NAME[status] || 'InternalServerError';
-  const details = Array.isArray(err.details) ? err.details : [];
-  const publicMessage =
-    status === 500 ? 'An unexpected server error occurred. Please try again later.' : err.message;
-
-  if (status === 500) {
-    console.error(err.stack || err);
-  }
+  const dbError = typeof err.code === 'string' && /^[0-9A-Z]{5}$/.test(err.code);
+  const messages = {
+    '23505':'A record with these unique fields already exists.',
+    '23001':'This record has related records and cannot be deleted.',
+    '23503':status===409?'This record has related records and cannot be deleted.':'A referenced record does not exist.',
+    '23514':'A value violates a database constraint.',
+    '22P02':'Invalid identifier or input.',
+    '23502':'A required value is missing.',
+    '22008':'Invalid date or time.',
+    '22007':'Invalid date or time.',
+    '22003':'A numeric value is out of range.'
+  };
+  const details = !dbError && Array.isArray(err.details) ? err.details : [];
+  const publicMessage = status === 500 ? 'An unexpected server error occurred. Please try again later.'
+    : dbError ? (messages[err.code] || 'Database operation failed.') : err.message;
+  if (status === 500 || dbError || status>=502) console.error(err.stack || err);
 
   if (req.originalUrl.startsWith('/api/')) {
     const payload = {

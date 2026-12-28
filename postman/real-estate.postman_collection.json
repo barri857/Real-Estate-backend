@@ -1,0 +1,581 @@
+{
+  "info": {
+    "name": "A3 Variant 12 \u2014 Real Estate Listings",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order. Use the main instance and a separate intentional-upstream-failure instance. Start the seeded DB first; external live requests require network. No real client data."
+  },
+  "variable": [
+    {
+      "key": "createdId",
+      "value": ""
+    },
+    {
+      "key": "removableId",
+      "value": ""
+    },
+    {
+      "key": "seedId",
+      "value": "a1f2c3d4-1001-4b8e-9a10-000000000001"
+    },
+    {
+      "key": "listingTitle",
+      "value": ""
+    },
+    {
+      "key": "slot",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 List, search and pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties?q=Astana&type=apartment&sort=price&order=asc&page=1&limit=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.data).to.be.an('array');pm.expect(b.meta.total).to.be.a('number');pm.expect(b.meta.limit).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Details with agent and related viewings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/{{seedId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.agent.id).to.be.a('string');pm.expect(b.viewings).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Create property and remember ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/properties",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{listingTitle}}\",\n  \"type\": \"apartment\",\n  \"city\": \"Astana\",\n  \"address\": \"Mangilik El Avenue\",\n  \"areaM2\": 54,\n  \"rooms\": 2,\n  \"price\": 32000000,\n  \"dealType\": \"sale\",\n  \"description\": \"Assignment 3 Postman test (fictional)\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('listingTitle','Postman A3 '+Date.now());",
+              "pm.collectionVariables.set('slot',new Date(Date.now()+86400000*30+Math.floor(Math.random()*86400000)).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.id).to.be.a('string');pm.expect(b.title).to.be.a('string');pm.expect(b.price).to.be.a('number'); });",
+              "pm.collectionVariables.set('createdId',pm.response.json().id);pm.test('Location header',()=>pm.expect(pm.response.headers.get('Location')).to.include(pm.collectionVariables.get('createdId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Read created property",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.id).to.be.a('string');pm.expect(b.title).to.be.a('string');pm.expect(b.price).to.be.a('number'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Full update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/properties/{{createdId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{listingTitle}}\",\n  \"type\": \"apartment\",\n  \"city\": \"Astana\",\n  \"address\": \"Mangilik El Avenue\",\n  \"areaM2\": 54,\n  \"rooms\": 2,\n  \"price\": 33000000,\n  \"dealType\": \"sale\",\n  \"description\": \"Assignment 3 Postman test (fictional)\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.price).to.eql(33000000);pm.expect(b.id).to.eql(pm.collectionVariables.get('createdId')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Create viewing \u2014 transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/properties/{{createdId}}/viewings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientEmail\": \"postman@example.test\",\n  \"scheduledAt\": \"{{slot}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.id).to.be.a('string');pm.expect(b.propertyId).to.eql(pm.collectionVariables.get('createdId')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Get related viewings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/{{createdId}}/viewings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b).to.be.an('array').with.lengthOf(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Report, JOIN and GROUP BY",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports/viewings-by-agent"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b).to.be.an('array');pm.expect(b[0].viewingCount).to.be.a('number'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Create unreferenced property for delete",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/properties",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{listingTitle}} removable\",\n  \"type\": \"apartment\",\n  \"city\": \"Astana\",\n  \"address\": \"Mangilik El Avenue\",\n  \"areaM2\": 54,\n  \"rooms\": 2,\n  \"price\": 32000000,\n  \"dealType\": \"sale\",\n  \"description\": \"Assignment 3 Postman test (fictional)\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.id).to.be.a('string');pm.expect(b.title).to.be.a('string');pm.expect(b.price).to.be.a('number'); });",
+              "pm.collectionVariables.set('removableId',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Delete unreferenced property",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/{{removableId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () { pm.response.to.have.status(204); });",
+              "pm.test(\"Expected response shape\", function () { pm.expect(pm.response.text()).to.eql(''); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 External location \u2014 live network",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/location?q=Astana%2C%20Kazakhstan"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.latitude).to.be.a('number');pm.expect(b.airQualityIndex).to.be.a('number');pm.expect(Object.keys(b).length).to.be.at.most(10); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 External same query \u2014 cache hit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/location?q=Astana%2C%20Kazakhstan"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.location).to.be.a('string');pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Property enrichment \u2014 live network",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/{{seedId}}?include=external"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.external.airQualityIndex).to.be.a('number'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 400 input validation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/properties",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{listingTitle}}\",\n  \"type\": \"apartment\",\n  \"city\": \"Astana\",\n  \"address\": \"Mangilik El Avenue\",\n  \"areaM2\": 3,\n  \"rooms\": 2,\n  \"price\": -10,\n  \"dealType\": \"sale\",\n  \"description\": \"Assignment 3 Postman test (fictional)\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 400 invalid UUID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/not-uuid"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 404 missing UUID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/00000000-0000-4000-8000-000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 409 duplicate listing",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/properties",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{listingTitle}}\",\n  \"type\": \"apartment\",\n  \"city\": \"Astana\",\n  \"address\": \"Mangilik El Avenue\",\n  \"areaM2\": 54,\n  \"rooms\": 2,\n  \"price\": 32000000,\n  \"dealType\": \"sale\",\n  \"description\": \"Assignment 3 Postman test (fictional)\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 409 referenced delete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 409 second transaction statement fails",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/properties/{{createdId}}/viewings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientEmail\": \"postman@example.test\",\n  \"scheduledAt\": \"{{slot}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify counter unchanged after rollback",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/properties/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json();pm.expect(b.viewingCount).to.eql(1);pm.expect(b.viewings).to.have.lengthOf(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 400 location input",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/location?q=a"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEG 502 wrong upstream \u2014 separate configured server",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{failureBaseUrl}}/api/external/location?q=Astana"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 502\", function () { pm.response.to.have.status(502); });",
+              "pm.test(\"Expected response shape\", function () { const b=pm.response.json(); pm.expect(b.error).to.be.a('string'); pm.expect(b.message).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

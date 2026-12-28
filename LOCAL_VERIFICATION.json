@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-27",
+  "platform": "Windows x64",
+  "database": "PostgreSQL 18.7",
+  "nodeTests": {
+    "passed": 14,
+    "failed": 0
+  },
+  "newman": {
+    "requests": 22,
+    "assertions": 45,
+    "failures": 0
+  },
+  "performedBy": "AI-assisted local verification",
+  "items": [
+    {
+      "name": "01 List, search and pagination",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "02 Details with agent and related viewings",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "03 Create property and remember ID",
+      "status": 201,
+      "assertions": 3,
+      "failed": 0
+    },
+    {
+      "name": "04 Read created property",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "05 Full update",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "06 Create viewing — transaction",
+      "status": 201,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "07 Get related viewings",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "08 Report, JOIN and GROUP BY",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "09 Create unreferenced property for delete",
+      "status": 201,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "10 Delete unreferenced property",
+      "status": 204,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "11 External location — live network",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "12 External same query — cache hit",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "13 Property enrichment — live network",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 400 input validation",
+      "status": 400,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 400 invalid UUID",
+      "status": 400,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 404 missing UUID",
+      "status": 404,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 409 duplicate listing",
+      "status": 409,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 409 referenced delete",
+      "status": 409,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 409 second transaction statement fails",
+      "status": 409,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "Verify counter unchanged after rollback",
+      "status": 200,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 400 location input",
+      "status": 400,
+      "assertions": 2,
+      "failed": 0
+    },
+    {
+      "name": "NEG 502 wrong upstream — separate configured server",
+      "status": 502,
+      "assertions": 2,
+      "failed": 0
+    }
+  ]
+}

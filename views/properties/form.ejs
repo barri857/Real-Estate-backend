@@ -79,6 +79,10 @@
     <% } %>
   </div>
 
+  <div class="field span-2">
+    <label for="address">Address (optional)</label>
+    <input id="address" name="address" type="text" maxlength="200" value="<%= values.address || '' %>">
+  </div>
   <div class="field">
     <label for="areaM2">Area (m&sup2;) * <span class="muted">(&gt; 10)</span></label>
     <input

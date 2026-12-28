@@ -1,6 +1,7 @@
 'use strict';
 
 const propertiesService = require('../services/properties.service');
+const external = require('../services/location.client');
 
 const FLASH_MESSAGES = {
   created: 'Property listing created successfully.',
@@ -23,6 +24,7 @@ function buildPageUrl(filters, targetPage, limit) {
 async function listPage(req, res) {
   const { items, filters, total, pagination } = await propertiesService.listProperties(req.query, {
     paginate: true,
+    clampPage: true,
     defaultLimit: 6,
   });
 
@@ -97,14 +99,34 @@ async function deleteAction(req, res) {
   res.redirect(303, '/properties?msg=deleted');
 }
 
-// Read-only JSON API endpoints (shared service layer)
+// JSON API shares the same service and validation as HTML forms.
 async function listApi(req, res) {
-  const { items } = await propertiesService.listProperties(req.query, { paginate: false });
-  res.json(items);
+  const { items, pagination, total } = await propertiesService.listProperties(req.query);
+  res.json({data:items,meta:{page:pagination.page,limit:pagination.limit,total}});
 }
 
-function showApi(req, res) {
+async function showApi(req, res) {
+  const include=req.query.include;
+  if (include !== undefined && include !== 'external') {
+    const err = new Error('include must be external.'); err.code='BAD_REQUEST'; throw err;
+  }
+  if (include === 'external') {
+    const q = [req.property.address,req.property.city,'Kazakhstan'].filter(Boolean).join(', ');
+    const result=await external.lookup(q);
+    return res.json({...req.property,external:result.data});
+  }
   res.json(req.property);
+}
+async function createApi(req,res) {
+  const created=await propertiesService.createProperty(req.validated);
+  res.location('/api/properties/'+created.id).status(201).json(created);
+}
+async function updateApi(req,res) {
+  res.json(await propertiesService.updateProperty(req.property.id,req.validated));
+}
+async function deleteApi(req,res) {
+  await propertiesService.deleteProperty(req.property.id);
+  res.status(204).end();
 }
 
 module.exports = {
@@ -117,4 +139,7 @@ module.exports = {
   deleteAction,
   listApi,
   showApi,
+  createApi,
+  updateApi,
+  deleteApi,
 };

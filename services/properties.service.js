@@ -1,6 +1,5 @@
 'use strict';
 
-const crypto = require('node:crypto');
 const repository = require('../models/properties.repository');
 
 const PROPERTY_TYPES = ['apartment', 'house', 'office'];
@@ -17,6 +16,8 @@ const propertySchema = {
   price: { type: 'number', required: true, gt: 0, max: 100000000000, label: 'Price (KZT)' },
   dealType: { type: 'enum', required: true, values: DEAL_TYPES, label: 'Deal type' },
   description: { type: 'string', required: false, max: 500, label: 'Description' },
+  address: { type: 'string', required: false, max: 200, label: 'Address' },
+  agentId: { type: 'string', required: false, max: 36, label: 'Agent ID' },
 };
 
 function createDomainError(code, message, details = null) {
@@ -36,6 +37,10 @@ function normalizeQuery(query = {}) {
   const order = typeof query.order === 'string' ? query.order.trim() : '';
 
   const errors = [];
+  for (const key of ['q','type','dealType','sort','order','page','limit']) {
+    if (query[key] !== undefined && typeof query[key] !== 'string') errors.push('Invalid query parameter: ' + key);
+  }
+  if (q.length > 200) errors.push('Search is too long.');
 
   if (type && !PROPERTY_TYPES.includes(type)) {
     errors.push(`Invalid property type "${type}". Allowed: ${PROPERTY_TYPES.join(', ')}.`);
@@ -55,7 +60,7 @@ function normalizeQuery(query = {}) {
 
   if (query.page !== undefined && query.page !== '') {
     const parsedPage = Number(query.page);
-    if (!Number.isInteger(parsedPage) || parsedPage < 1) {
+    if (!Number.isSafeInteger(parsedPage) || parsedPage < 1 || parsedPage > 1000000) {
       errors.push('Query parameter "page" must be a positive integer.');
     } else {
       page = parsedPage;
@@ -88,165 +93,57 @@ function normalizeQuery(query = {}) {
   };
 }
 
-function applyFiltersAndSort(items, filters) {
-  let result = items.slice();
-
-  if (filters.q) {
-    const needle = filters.q.toLowerCase();
-    result = result.filter((item) => {
-      const haystack = [item.title, item.city, item.type, item.dealType, item.description || '']
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(needle);
-    });
+function enforceBusinessRules(data) {
+  if (data.type !== 'apartment' && Number(data.rooms) === 0) {
+    throw createDomainError('BAD_REQUEST', 'Only apartments may have zero rooms (studio).');
   }
-
-  if (filters.type) {
-    result = result.filter((item) => item.type === filters.type);
-  }
-
-  if (filters.dealType) {
-    result = result.filter((item) => item.dealType === filters.dealType);
-  }
-
-  const direction = filters.order === 'asc' ? 1 : -1;
-  result.sort((a, b) => {
-    const field = filters.sort;
-    if (field === 'title') {
-      return a.title.localeCompare(b.title) * direction;
-    }
-    if (field === 'createdAt') {
-      return (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) * direction;
-    }
-    return (Number(a[field]) - Number(b[field])) * direction;
-  });
-
-  return result;
+  if (data.agentId) validateId(data.agentId);
 }
-
-function enforceBusinessRules(data, existingRecords, ignoreId = null) {
-  // Business Rule 1 (400): Only studio apartments may have 0 rooms.
-  if ((data.type === 'house' || data.type === 'office') && Number(data.rooms) === 0) {
-    const msg = `A ${data.type} must have at least 1 room. Only apartments can have 0 rooms (studio).`;
-    throw createDomainError('BAD_REQUEST', msg, [msg]);
-  }
-
-  // Business Rule 2 (409): No duplicate (title, city, dealType) listings.
-  const normTitle = data.title.trim().toLowerCase();
-  const normCity = data.city.trim().toLowerCase();
-  const normDeal = data.dealType;
-
-  const duplicate = existingRecords.find(
-    (item) =>
-      item.id !== ignoreId &&
-      item.title.trim().toLowerCase() === normTitle &&
-      item.city.trim().toLowerCase() === normCity &&
-      item.dealType === normDeal
-  );
-
-  if (duplicate) {
-    const msg = `A ${normDeal} listing titled "${data.title.trim()}" in ${data.city.trim()} already exists.`;
-    throw createDomainError('CONFLICT', msg, [msg]);
+function validateId(id) {
+  if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    throw createDomainError('BAD_REQUEST','Invalid UUID.');
   }
 }
-
 async function listProperties(query = {}, options = {}) {
   const filters = normalizeQuery(query);
-  const allRecords = await repository.findAll();
-  const matched = applyFiltersAndSort(allRecords, filters);
-
-  if (!options.paginate) {
-    return { items: matched, filters, total: matched.length, pagination: null };
+  const limit = filters.limit || options.defaultLimit || 10;
+  let page = filters.page || 1;
+  let result = await repository.findPage(filters, limit, (page-1)*limit);
+  const totalPages = Math.max(1,Math.ceil(result.total/limit));
+  if (options.clampPage && page>totalPages) {
+    page=totalPages;
+    result=await repository.findPage(filters,limit,(page-1)*limit);
   }
-
-  const limit = filters.limit || options.defaultLimit || 6;
-  const total = matched.length;
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-  const currentPage = Math.min(filters.page || 1, totalPages);
-  const start = (currentPage - 1) * limit;
-  const items = matched.slice(start, start + limit);
-
-  return {
-    items,
-    filters,
-    total,
-    pagination: {
-      page: currentPage,
-      limit,
-      total,
-      totalPages,
-      hasPrev: currentPage > 1,
-      hasNext: currentPage < totalPages,
-      prevPage: currentPage - 1,
-      nextPage: currentPage + 1,
-    },
-  };
+  return {items:result.items,filters,total:result.total,pagination:{
+    page,limit,total:result.total,totalPages,hasPrev:page>1,hasNext:page<totalPages,
+    prevPage:page-1,nextPage:page+1
+  }};
 }
-
 async function getPropertyById(id) {
-  const record = await repository.findById(id);
-  if (!record) {
-    throw createDomainError('NOT_FOUND', `Property with ID "${id}" was not found.`);
-  }
+  validateId(id);
+  const record=await repository.findById(id);
+  if (!record) throw createDomainError('NOT_FOUND','Property was not found.');
   return record;
 }
-
 async function createProperty(payload) {
-  const existing = await repository.findAll();
-  enforceBusinessRules(payload, existing);
-
-  const now = new Date().toISOString();
-  const record = {
-    id: crypto.randomUUID(),
-    title: payload.title.trim(),
-    type: payload.type,
-    city: payload.city.trim(),
-    areaM2: Number(payload.areaM2),
-    rooms: Number(payload.rooms),
-    price: Number(payload.price),
-    dealType: payload.dealType,
-    description: typeof payload.description === 'string' ? payload.description.trim() : '',
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  return repository.insert(record);
+  enforceBusinessRules(payload);
+  return repository.insert(payload);
 }
-
-async function updateProperty(id, payload) {
-  const existing = await repository.findAll();
-  const current = existing.find((item) => item.id === id);
-  if (!current) {
-    throw createDomainError('NOT_FOUND', `Property with ID "${id}" was not found.`);
-  }
-
-  enforceBusinessRules(payload, existing, id);
-
-  const updated = {
-    ...current,
-    title: payload.title.trim(),
-    type: payload.type,
-    city: payload.city.trim(),
-    areaM2: Number(payload.areaM2),
-    rooms: Number(payload.rooms),
-    price: Number(payload.price),
-    dealType: payload.dealType,
-    description: typeof payload.description === 'string' ? payload.description.trim() : '',
-    updatedAt: new Date().toISOString(),
-  };
-
-  return repository.updateById(id, updated);
+async function updateProperty(id,payload) {
+  enforceBusinessRules(payload);
+  const current=await getPropertyById(id);
+  const updated=await repository.updateById(id,{...payload,agentId:payload.agentId || current.agentId});
+  if (!updated) throw createDomainError('NOT_FOUND','Property was not found.');
+  return updated;
 }
-
 async function deleteProperty(id) {
-  const removed = await repository.removeById(id);
-  if (!removed) {
-    throw createDomainError('NOT_FOUND', `Property with ID "${id}" was not found.`);
-  }
+  validateId(id);
+  if (!await repository.removeById(id)) throw createDomainError('NOT_FOUND','Property was not found.');
   return true;
 }
 
 module.exports = {
+  validateId,
   PROPERTY_TYPES,
   DEAL_TYPES,
   SORT_FIELDS,
