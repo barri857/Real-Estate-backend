@@ -21,7 +21,7 @@ app.set('views', path.join(__dirname, 'views'));
 // Helper available in all EJS views for clean number formatting
 app.locals.formatKZT = (value) =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Number(value)) + ' KZT';
-app.locals.studentFooter = 'Temirgaliyev Nurassyl, SE-2523';
+app.locals.studentFooter = `Temirgaliyev Nurassyl, SE-2523, Student ID: ${process.env.STUDENT_ID || 'configured locally'}`;
 
 // 1. Parsers and static assets
 app.use(express.urlencoded({ extended: false }));

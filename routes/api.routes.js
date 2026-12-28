@@ -1,14 +1,23 @@
 'use strict';
-
 const express = require('express');
-const propertiesController = require('../controllers/properties.controller');
-const calculatorController = require('../controllers/calculator.controller');
+const properties = require('../controllers/properties.controller');
+const calculator = require('../controllers/calculator.controller');
+const viewings = require('../controllers/viewings.controller');
+const reports = require('../controllers/reports.controller');
+const external = require('../controllers/external.controller');
 const loadProperty = require('../middlewares/load-property');
-
-const router = express.Router();
-
-router.get('/properties', propertiesController.listApi);
-router.get('/properties/:id', loadProperty, propertiesController.showApi);
-router.get('/calculate', calculatorController.calculateApi);
-
-module.exports = router;
+const validate = require('../middlewares/validate');
+const {propertySchema} = require('../services/properties.service');
+const {viewingSchema} = require('../services/viewings.service');
+const router=express.Router();
+router.get('/properties',properties.listApi);
+router.post('/properties',validate(propertySchema),properties.createApi);
+router.get('/properties/:id',loadProperty,properties.showApi);
+router.put('/properties/:id',loadProperty,validate(propertySchema),properties.updateApi);
+router.delete('/properties/:id',loadProperty,properties.deleteApi);
+router.get('/properties/:id/viewings',viewings.list);
+router.post('/properties/:id/viewings',validate(viewingSchema),viewings.create);
+router.get('/reports/viewings-by-agent',reports.viewingsByAgent);
+router.get('/external/location',external.locationLookup);
+router.get('/calculate',calculator.calculateApi);
+module.exports=router;
